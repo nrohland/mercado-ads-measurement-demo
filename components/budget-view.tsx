@@ -126,7 +126,12 @@ export function BudgetView({
       be: r.be,
       action: r.action as BudgetAction,
     }));
-  const xMax = Math.max(1, ...raw.map((p) => p.spend)) * 1.12;
+  // Round axis: 4–5 ticks at 1/2/5 x 10^n steps, with headroom for labels.
+  const rawMax = Math.max(1, ...raw.map((p) => p.spend)) * 1.08;
+  const magnitude = 10 ** Math.floor(Math.log10(rawMax / 4));
+  const step = [1, 2, 5, 10].map((m) => m * magnitude).find((v) => rawMax / v <= 5)!;
+  const xMax = Math.ceil(rawMax / step) * step;
+  const xTicks = Array.from({ length: Math.round(xMax / step) + 1 }, (_, n) => n * step);
   const yMax = Math.max(200, Math.ceil(Math.max(0, ...raw.map((p) => p.ratio)) / 50) * 50 + 25);
   const sides = placeLabels(raw.map((p) => ({ x: p.spend, y: p.ratio, text: p.label })), xMax, yMax);
   const points = raw.map((p, n) => ({ ...p, side: sides[n] }));
@@ -222,14 +227,14 @@ export function BudgetView({
         />
         <div className="h-96" role="img" aria-label="Gráfico de dispersión: inversión contra ACoS como porcentaje del equilibrio, por campaña">
           <ResponsiveContainer width="100%" height="100%">
-            <ScatterChart margin={{ top: 12, right: 16, bottom: 28, left: 0 }}>
+            <ScatterChart margin={{ top: 12, right: 92, bottom: 28, left: 0 }}>
               <CartesianGrid stroke="#F0F0F0" vertical={false} />
               <ReferenceArea y1={100} y2={yMax} fill="#F23D4F" fillOpacity={0.06} ifOverflow="hidden" />
-              <XAxis type="number" dataKey="spend" name="Inversión" domain={[0, xMax]} tickFormatter={compactMoney} tick={{ fontSize: 12, fill: "#666666" }} stroke="#E5E5E5" tickLine={false}
+              <XAxis type="number" dataKey="spend" name="Inversión" domain={[0, xMax]} ticks={xTicks} tickFormatter={compactMoney} tick={{ fontSize: 12, fill: "#666666" }} stroke="#E5E5E5" tickLine={false}
                 label={{ value: "Inversión (USD)", position: "insideBottom", offset: -16, fontSize: 12, fill: "#666666" }} />
               <YAxis type="number" dataKey="ratio" name="ACoS / equilibrio" domain={[0, yMax]} ticks={yTicks} tickFormatter={(v) => `${v}%`} tick={{ fontSize: 12, fill: "#666666" }} axisLine={false} tickLine={false} width={52} />
-              <ReferenceLine y={100} stroke={REFERENCE} strokeDasharray="5 4" label={{ value: "Equilibrio", position: "insideTopLeft", fontSize: 12, fill: REFERENCE }} />
-              <ReferenceLine y={threshold * 100} stroke="#999999" strokeDasharray="2 4" label={{ value: `Umbral para escalar (${percent0(threshold)})`, position: "insideBottomLeft", fontSize: 12, fill: "#666666" }} />
+              <ReferenceLine y={100} stroke={REFERENCE} strokeDasharray="5 4" label={{ value: "Equilibrio", position: "right", fontSize: 12, fill: REFERENCE, className: "max-md:hidden" }} />
+              <ReferenceLine y={threshold * 100} stroke="#999999" strokeDasharray="2 4" label={{ value: `Escalar ≤ ${percent0(threshold)}`, position: "right", fontSize: 12, fill: "#666666", className: "max-md:hidden" }} />
               <Tooltip
                 cursor={{ strokeDasharray: "3 3" }}
                 content={({ payload }) => {
@@ -253,7 +258,7 @@ export function BudgetView({
                     const side = points[index]?.side ?? "right";
                     const cx0 = x + width / 2;
                     const pos = { right: { x: cx0 + 9, y: y + width / 2 + 4, a: "start" as const }, left: { x: cx0 - 9, y: y + width / 2 + 4, a: "end" as const }, top: { x: cx0, y: y - 6, a: "middle" as const }, bottom: { x: cx0, y: y + width + 14, a: "middle" as const } }[side];
-                    return <text x={pos.x} y={pos.y} textAnchor={pos.a} fontSize={12} fill="#1A1A1A">{value}</text>;
+                    return <text x={pos.x} y={pos.y} textAnchor={pos.a} fontSize={12} fill="#1A1A1A" className="max-md:hidden">{value}</text>;
                   }}
                 />
               </Scatter>
@@ -265,6 +270,7 @@ export function BudgetView({
             <li key={a} className="flex items-center gap-1.5"><span className="size-2.5 rounded-full" style={{ background: ACTION[a].color }} />{ACTION[a].label}</li>
           ))}
           <li className="flex items-center gap-1.5"><span className="inline-block h-0 w-4 border-t-2 border-dashed border-ml-reference" />Equilibrio</li>
+          <li className="md:hidden">Tocá un punto para ver la campaña.</li>
         </ul>
       </Panel>
 
@@ -297,7 +303,26 @@ export function BudgetView({
           subtitle="Aunque la campaña esté en verde, estas publicaciones tienen ACoS por encima de su equilibrio. Candidatas a sacar de la campaña o a otra estrategia."
         />
         {losingListings.length ? (
-          <SortableTable caption="Publicaciones con ganancia negativa después de ads" rows={losingListings} rowKey={(r) => r.listing.id} columns={listingColumns} initialSort={{ key: "profit", desc: false }} stickyFirst />
+          <>
+            <div className="hidden md:block">
+              <SortableTable caption="Publicaciones con ganancia negativa después de ads" rows={losingListings} rowKey={(r) => r.listing.id} columns={listingColumns} initialSort={{ key: "profit", desc: false }} stickyFirst />
+            </div>
+            <ul className="space-y-3 md:hidden">
+              {[...losingListings].sort((a, b) => a.profit - b.profit).map((r) => (
+                <li key={r.listing.id} className="rounded-md border border-ml-border p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-semibold text-ml-text">{r.listing.title}</p>
+                      <p className="text-xs text-ml-muted">{r.listing.sku}</p>
+                    </div>
+                    {r.listing.costSource === "seller" ? <Pill tone="neutral">Vendedor</Pill> : <Pill tone="warning">Default</Pill>}
+                  </div>
+                  <p className="tabular mt-2 text-xl font-semibold text-ml-red-text">{money(r.profit)}</p>
+                  <p className="tabular text-xs text-ml-muted">ACoS {percent(r.m.acos)} · equilibrio {breakeven(r.be)} · inversión {money(r.m.spend)}</p>
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
           <p className="text-sm text-ml-muted">Ninguna publicación pierde plata en este período.</p>
         )}

@@ -29,7 +29,8 @@ import { breakeven, compactMoney, count, dayLabel, fullDate, money, money2, mult
 const data = rawData as unknown as DashboardData;
 const model = createModel(data);
 const LAST = data.days.length - 1;
-const dayIndex = (iso: string) => Math.max(0, Math.min(LAST, data.days.indexOf(iso)));
+// Dates outside the data range clamp to the nearest edge (ISO strings compare in date order).
+const dayIndex = (iso: string) => (iso <= data.days[0] ? 0 : iso >= data.days[LAST] ? LAST : data.days.indexOf(iso));
 const categoryName = new Map(data.categories.map((c) => [c.id, c.name]));
 
 const PRESETS: { id: string; label: string; range: () => [number, number] }[] = [
@@ -211,7 +212,9 @@ export default function Dashboard() {
     next[which] = dayIndex(iso);
     if (next[0] > next[1]) next[which === 0 ? 1 : 0] = next[which];
     setRange(next);
-    setPreset("custom");
+    // If the typed range matches a preset (e.g. the full period), show that preset instead of "Personalizado".
+    const match = PRESETS.find((p) => { const [a, b] = p.range(); return a === next[0] && b === next[1]; });
+    setPreset(match?.id ?? "custom");
   };
   const presetLabel = PRESETS.find((p) => p.id === preset)?.label ?? `${fullDate(startIso)} – ${fullDate(endIso)}`;
   const activePills = [
@@ -385,14 +388,14 @@ export default function Dashboard() {
                     Limpiar filtros
                   </button>
                   <PopoverClose asChild>
-                    <button type="button" className="h-9 rounded-md bg-ml-blue px-5 text-sm font-semibold text-white hover:bg-ml-blue-hover">Listo</button>
+                    <button type="button" className="h-9 rounded-full bg-ml-blue px-5 text-sm font-semibold text-white hover:bg-ml-blue-hover">Listo</button>
                   </PopoverClose>
                 </div>
               </PopoverContent>
             </Popover>
             {activePills.map((p) => (
               <button key={p.key} type="button" onClick={p.clear}
-                className="inline-flex items-center gap-1 rounded-full bg-ml-blue/10 px-3 py-1.5 text-xs font-medium text-ml-blue hover:bg-ml-blue/15"
+                className="inline-flex items-center gap-1 rounded-full bg-ml-blue/10 px-3 py-1.5 text-xs font-medium text-ml-blue-text hover:bg-ml-blue/15"
                 aria-label={`Quitar filtro ${p.label}`}>
                 {p.label}
                 <RiCloseLine className="size-3.5" aria-hidden />
@@ -404,10 +407,10 @@ export default function Dashboard() {
             </span>
           </div>
 
-          <TabsList className="mt-4 gap-6 border-b-0">
-            <TabsTrigger value="overview" className="px-1 pb-3 text-sm font-semibold data-[state=active]:text-ml-blue-text">Resumen</TabsTrigger>
-            <TabsTrigger value="breakdown" className="px-1 pb-3 text-sm font-semibold data-[state=active]:text-ml-blue-text">Campañas y SKUs</TabsTrigger>
-            <TabsTrigger value="budget" className="px-1 pb-3 text-sm font-semibold data-[state=active]:text-ml-blue-text">Mover presupuesto</TabsTrigger>
+          <TabsList className="mt-4 gap-4 overflow-x-auto border-b-0 sm:gap-6">
+            <TabsTrigger value="overview" className="shrink-0 whitespace-nowrap rounded-sm px-1 pb-3 text-sm font-semibold focus-visible:outline-offset-0 data-[state=active]:text-ml-blue-text">Resumen</TabsTrigger>
+            <TabsTrigger value="breakdown" className="shrink-0 whitespace-nowrap rounded-sm px-1 pb-3 text-sm font-semibold focus-visible:outline-offset-0 data-[state=active]:text-ml-blue-text">Campañas y SKUs</TabsTrigger>
+            <TabsTrigger value="budget" className="shrink-0 whitespace-nowrap rounded-sm px-1 pb-3 text-sm font-semibold focus-visible:outline-offset-0 data-[state=active]:text-ml-blue-text">Mover presupuesto</TabsTrigger>
           </TabsList>
         </div>
       </div>
@@ -429,25 +432,26 @@ export default function Dashboard() {
                     después de ads, con {percent(total.spend ? losingCampaigns.reduce((t, r) => t + r.m.spend, 0) / total.spend : null)} de la inversión. El total
                     se ve sano porque las ganadoras compensan.
                   </p>
-                                    <button type="button" onClick={() => setTab("budget")} className="shrink-0 rounded-md bg-ml-blue px-4 py-2 text-sm font-semibold text-white hover:bg-ml-blue-hover">
+                  <button type="button" onClick={() => setTab("budget")} className="shrink-0 rounded-full bg-ml-blue px-4 py-2 text-sm font-semibold text-white hover:bg-ml-blue-hover">
                     Ver dónde mover presupuesto
                   </button>
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5" role="group" aria-label="Elegí la métrica del gráfico">
-                {PRIMARY_KPIS.map((k) => {
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5" role="group" aria-label="Elegí la métrica del gráfico">
+                {PRIMARY_KPIS.map((k, n) => {
                   const on = k.id === kpi;
+                  const last = n === PRIMARY_KPIS.length - 1;
                   const v = k.value(total);
                   const bad = (k.id === "acos" && total.acos !== null && total.breakevenAcos !== null && total.acos > total.breakevenAcos) || (k.id === "profit" && total.profitAfterAds < 0);
                   return (
-                    <button key={k.id} type="button" aria-pressed={on} onClick={() => setKpi(k.id)} title={k.hint} className={cx(selectorBase, selectorState(on), "p-4")}>
+                    <button key={k.id} type="button" aria-pressed={on} onClick={() => setKpi(k.id)} title={k.hint} className={cx(selectorBase, selectorState(on), "flex flex-col items-stretch justify-start p-4", last && "col-span-2 lg:col-span-1")}>
                       <span className="flex items-center justify-between gap-2">
                         <span className="flex items-center gap-2 text-sm text-ml-muted">
                           <span className={cx("size-2 shrink-0 rounded-full", on ? "" : "bg-gray-300")} style={on ? { background: k.series[0].color } : undefined} />
                           {k.label}
                         </span>
                       </span>
-                      <span className={cx("tabular mt-2 block text-[20px] font-semibold leading-tight sm:text-[28px]", bad ? "text-ml-red-text" : "text-ml-text")}>{k.format(v)}</span>
+                      <span className={cx("tabular mt-2 block text-[20px] font-semibold leading-tight sm:text-[24px] xl:text-[28px]", bad ? "text-ml-red-text" : "text-ml-text")}>{k.format(v)}</span>
                       <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ml-muted">
                         <DeltaPill d={k.id === "profit" && !(before && before.profitAfterAds > 0) ? null : delta(v, before ? k.value(before) : null, k.goodWhenUp)} />
                         {k.sub?.(total)}
@@ -456,14 +460,14 @@ export default function Dashboard() {
                   );
                 })}
               </div>
-              <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Métricas del embudo">
-                <span className="text-xs font-semibold text-ml-muted">Eficiencia y embudo</span>
+              <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Métricas del embudo">
+                <span className="col-span-2 text-xs font-semibold text-ml-muted">Eficiencia y embudo</span>
                 {FUNNEL_KPIS.map((k) => {
                   const on = k.id === kpi;
                   const v = k.value(total);
                   return (
                     <button key={k.id} type="button" aria-pressed={on} onClick={() => setKpi(k.id)} title={k.hint}
-                      className={cx(selectorBase, selectorState(on), "flex items-center gap-3 px-4 py-2")}>
+                      className={cx(selectorBase, selectorState(on), "flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2")}>
                       <span className={cx("size-2 rounded-full", on ? "bg-ml-blue" : "bg-gray-300")} />
                       <span className="text-sm text-ml-muted">{k.label}</span>
                       <span className="tabular text-lg font-semibold text-ml-text">{k.format(v)}</span>
@@ -482,7 +486,11 @@ export default function Dashboard() {
                   <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ml-muted">
                     {selected.series.map((s) => (
                       <li key={s.key} className="flex items-center gap-1.5">
-                        <span className={cx("inline-block", s.kind === "bar" ? "size-2.5 rounded-sm" : "h-0.5 w-4")} style={{ background: s.signColors ? `linear-gradient(90deg, ${B.compare} 50%, ${B.negative} 50%)` : s.color }} />
+                        {s.kind === "bar" ? (
+                          <span className="inline-block size-2.5 rounded-sm" style={{ background: s.signColors ? `linear-gradient(90deg, ${B.compare} 50%, ${B.negative} 50%)` : s.color }} />
+                        ) : (
+                          <span className={cx("inline-block h-0 w-4 border-t-2", s.dashed && "border-dashed")} style={{ borderColor: s.color }} />
+                        )}
                         {s.label}
                       </li>
                     ))}

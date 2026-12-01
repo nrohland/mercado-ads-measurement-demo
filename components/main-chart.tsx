@@ -14,7 +14,7 @@ import {
   YAxis,
 } from "recharts";
 
-export const SERIES_COLORS = { primary: "#3483FA", compare: "#00A650", compareAlt: "#009EE3", negative: "#F23D4F" };
+export const SERIES_COLORS = { primary: "#3483FA", compare: "#00A650", compareAlt: "#2D3277", negative: "#F23D4F" };
 
 export type ChartSeries = {
   key: string;
@@ -43,7 +43,7 @@ export function MainChart({
   return (
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 20, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
+        <ComposedChart data={data} margin={{ top: 36, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
           <CartesianGrid stroke="#F0F0F0" vertical={false} />
           {events.map((e, n) => (
             <ReferenceArea
@@ -53,11 +53,11 @@ export function MainChart({
               fill="#FFE600"
               fillOpacity={0.18}
               ifOverflow="extendDomain"
-              label={{ value: e.name, position: "insideTop", fontSize: 11, fill: "#666666", offset: n % 2 ? 2 : -14, className: "max-md:hidden" }}
+              label={{ value: e.name, position: "top", fontSize: 11, fill: "#666666", offset: n % 2 ? 4 : 18, className: "max-md:hidden" }}
             />
           ))}
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#E5E5E5" }} tick={{ fontSize: 12, fill: "#666666" }} minTickGap={24} />
-          <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#666666" }} tickFormatter={axisFormat} width={72} />
+          <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 12, fill: "#666666" }} tickFormatter={axisFormat} width={72} domain={[0, "auto"]} tickCount={5} />
           <Tooltip
             cursor={{ fill: "rgba(52,131,250,0.06)" }}
             content={({ active, payload, label }) =>

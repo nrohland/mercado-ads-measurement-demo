@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { RiArrowDownSLine, RiArrowUpSLine } from "@remixicon/react";
 import {
   Table,
@@ -54,10 +54,28 @@ export function SortableTable<T>({
       })
     : rows;
   const hasFooter = columns.some((c) => c.footer !== undefined);
-  const sticky = (n: number, bg: string) => (stickyFirst && n === 0 ? cx("sticky left-0 z-[1]", bg) : undefined);
+  const sticky = (n: number, bg: string) =>
+    stickyFirst && n === 0 ? cx("sticky left-0 z-[1] shadow-[inset_-1px_0_0_#E5E5E5]", bg) : undefined;
+
+  // Show a fade on the right edge while there are more columns to scroll to.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [moreRight, setMoreRight] = useState(false);
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (el) setMoreRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = scroller.current;
+    if (!el) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measure]);
 
   return (
-    <TableRoot>
+    <div className="relative">
+    <TableRoot ref={scroller} onScroll={measure}>
       <Table className="border-b-0 text-sm">
         <caption className="sr-only">{caption}</caption>
         <TableHead className="bg-ml-canvas">
@@ -75,7 +93,7 @@ export function SortableTable<T>({
                     <button
                       type="button"
                       className={cx("inline-flex items-center gap-0.5 hover:text-ml-blue-text", c.numeric && "flex-row-reverse")}
-                      onClick={() => setSort({ key: c.key, desc: active ? !sort.desc : true })}
+                      onClick={() => setSort({ key: c.key, desc: active ? !sort.desc : !!c.numeric })}
                     >
                       {c.label}
                       {active ? (
@@ -116,5 +134,13 @@ export function SortableTable<T>({
         )}
       </Table>
     </TableRoot>
+    <div
+      aria-hidden
+      className={cx(
+        "pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent transition-opacity",
+        moreRight ? "opacity-100" : "opacity-0",
+      )}
+    />
+    </div>
   );
 }

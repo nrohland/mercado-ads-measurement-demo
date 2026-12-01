@@ -39,7 +39,7 @@ export function MultiSelect({
           type="button"
           className={cx(
             "flex h-9 w-full items-center justify-between gap-2 truncate rounded-full border px-4 text-left text-sm shadow-card",
-            selected.length ? "border-ml-blue/30 bg-ml-blue/10 font-medium text-ml-blue" : "border-ml-border bg-white text-ml-text",
+            selected.length ? "border-ml-blue/30 bg-ml-blue/10 font-medium text-ml-blue-text" : "border-ml-border bg-white text-ml-text",
             focusInput,
           )}
         >
@@ -47,10 +47,10 @@ export function MultiSelect({
           <RiArrowDownSLine className="size-4 shrink-0 text-current opacity-60" aria-hidden="true" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="start" sideOffset={6} className="max-h-80 w-72 overflow-y-auto p-2">
+      <PopoverContent align="start" sideOffset={6} className="max-h-72 w-[max(var(--radix-popover-trigger-width),20rem)] overflow-y-auto p-2 [mask-image:linear-gradient(to_bottom,black_88%,transparent)] pb-6">
         <div className="flex items-center justify-between px-2 pb-2">
           <span className="text-xs text-ml-muted">{selected.length === 0 ? "Sin filtro" : `${selected.length} de ${options.length}`}</span>
-          <button type="button" className="text-xs font-medium text-ml-blue hover:underline" onClick={() => onChange([])}>
+          <button type="button" className="text-xs font-medium text-ml-blue-text hover:underline" onClick={() => onChange([])}>
             Limpiar
           </button>
         </div>
@@ -64,7 +64,7 @@ export function MultiSelect({
                   className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm text-ml-text hover:bg-ml-canvas"
                 >
                   <Checkbox id={checkboxId} checked={selected.includes(o.value)} onCheckedChange={() => toggle(o.value)} />
-                  <span className="truncate">{o.label}</span>
+                  <span className="whitespace-normal">{o.label}</span>
                 </label>
               </li>
             );
