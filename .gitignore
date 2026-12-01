@@ -1,0 +1,26 @@
+.venv/
+.next/
+out/
+.vercel/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env*
+!.env.example
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+data/generated/*.parquet
+data/generated/*.duckdb
+data/*.duckdb
+!data/generated/.gitkeep
+
+# Local TypeScript incremental cache
+*.tsbuildinfo
+
+# Local tool config
+.claude/

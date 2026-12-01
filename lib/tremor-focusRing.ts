@@ -1,0 +1,10 @@
+// Copied from Tremor (https://github.com/tremorlabs/tremor, commit ca4d588), Apache License 2.0.
+// Copyright Tremor Labs, Inc. Local changes: import paths.
+// Tremor focusRing [v0.0.1]
+
+export const focusRing = [
+  // base
+  "outline outline-offset-2 outline-0 focus-visible:outline-2",
+  // outline color
+  "outline-blue-500 dark:outline-blue-500",
+]

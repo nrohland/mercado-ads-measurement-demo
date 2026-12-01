@@ -1,0 +1,170 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/forms";
+
+/* Light theme only. Dark variant kept so copied Tremor classes compile. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Visual tokens inspired by Andes UI. Tremor's blue/emerald/gray scales are remapped
+   so its interactive components (tabs, focus rings, checkboxes) follow the same palette. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-ml-yellow: #ffe600;
+  --color-ml-blue: #3483fa;
+  --color-ml-blue-hover: #2968c8;
+  --color-ml-navy: #2d3277;
+  --color-ml-cyan: #009ee3;
+  --color-ml-green: #00a650;
+  --color-ml-green-bg: #e6f7ee;
+  --color-ml-orange: #ff7733;
+  --color-ml-red: #f23d4f;
+  --color-ml-canvas: #f5f5f5;
+  --color-ml-border: #e5e5e5;
+  --color-ml-grid: #f0f0f0;
+  --color-ml-text: #1a1a1a;
+  --color-ml-muted: #666666;
+  --color-ml-header-text: #333333;
+  /* Darker text variants of the brand colors so small text passes WCAG AA (4.5:1). */
+  --color-ml-green-text: #00703c;
+  --color-ml-red-text: #c8102e;
+  --color-ml-orange-text: #a84300;
+  --color-ml-blue-text: #2968c8;
+  --color-ml-reference: #333333;
+  --color-blue-500: #3483fa;
+  --color-blue-600: #2968c8;
+  --shadow-card: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Animation tokens below are copied from Tremor's src/globals.css (Apache License 2.0). */
+
+@theme {
+  --animate-hide: hide 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-down-and-fade: slideDownAndFade 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-left-and-fade: slideLeftAndFade 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-up-and-fade: slideUpAndFade 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-slide-right-and-fade: slideRightAndFade 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-accordion-open: accordionOpen 150ms cubic-bezier(0.87, 0, 0.13, 1);
+  --animate-accordion-close: accordionClose 150ms cubic-bezier(0.87, 0, 0.13, 1);
+  --animate-dialog-overlay-show: dialogOverlayShow 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-content-show: dialogContentShow 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-slide-left-and-fade: drawerSlideLeftAndFade 150ms
+    cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-drawer-slide-right-and-fade: drawerSlideRightAndFade 150ms ease-in;
+
+  @keyframes hide {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes slideDownAndFade {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slideLeftAndFade {
+    from {
+      opacity: 0;
+      transform: translateX(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes slideUpAndFade {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes slideRightAndFade {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes accordionOpen {
+    from {
+      height: 0px;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordionClose {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0px;
+    }
+  }
+  @keyframes dialogOverlayShow {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes dialogContentShow {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -45%) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+  @keyframes drawerSlideLeftAndFade {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  @keyframes drawerSlideRightAndFade {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+}
+
+
+body {
+  @apply bg-ml-canvas text-ml-text antialiased;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}

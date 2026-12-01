@@ -1,0 +1,56 @@
+{
+  "name": "mercado-ads-measurement-demo",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "data": "node scripts/demo.mjs --data-only",
+    "dev": "next dev",
+    "build": "next build && node scripts/harden-static-html.mjs",
+    "start": "npx --yes serve@14 out",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/metrics.test.mjs && npm run test:security-html",
+    "test:security-html": "node --test scripts/harden-static-html.test.mjs scripts/eslint-glob.test.mjs scripts/delivery-policy.test.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-checkbox": "1.4.1",
+    "@radix-ui/react-label": "2.1.17",
+    "@radix-ui/react-popover": "1.3.1",
+    "@radix-ui/react-select": "2.4.1",
+    "@radix-ui/react-slot": "1.5.0",
+    "@radix-ui/react-tabs": "1.2.1",
+    "@remixicon/react": "4.9.0",
+    "clsx": "2.1.1",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "2.15.4",
+    "tailwind-merge": "3.7.2",
+    "tailwind-variants": "1.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@tailwindcss/forms": "0.5.11",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.20.3",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "fast-glob": "file:vendor/next-eslint-glob",
+    "parse5": "8.0.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "source-map-js": "1.2.2",
+    "recharts": {
+      "react-is": "$react-is"
+    },
+    "@next/eslint-plugin-next": {
+      "fast-glob": "$fast-glob"
+    }
+  }
+}
