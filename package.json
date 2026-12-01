@@ -2,6 +2,7 @@
   "name": "mercado-ads-measurement-demo",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "demo": "node scripts/demo.mjs",
     "data": "node scripts/demo.mjs --data-only",

@@ -120,3 +120,7 @@ Lo armé con Claude Code trabajando como agente, con subagentes para tareas sepa
 - Consultas en lenguaje natural.
 - Datos reales.
 - Vista multi-vendedor y carga real de costos. Están priorizadas en el PRD.
+
+## Licencia
+
+[MIT](LICENSE) para el código de este repo. Los componentes copiados de Tremor mantienen su licencia Apache 2.0 (ver [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
