@@ -40,12 +40,15 @@ export function MainChart({
   axisFormat: (v: number) => string;
   events: { name: string; from: string; to: string }[];
 }) {
+  // Event labels share one row. A label that would overlap the previous one is skipped (its band stays).
+  // Right edges of the labels drawn so far in this render, in pixels.
+  const placed: number[] = [];
   return (
     <div className="h-80 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={data} margin={{ top: 36, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
+        <ComposedChart data={data} margin={{ top: 24, right: 8, bottom: 0, left: 0 }} barCategoryGap="18%">
           <CartesianGrid stroke="#F0F0F0" vertical={false} />
-          {events.map((e, n) => (
+          {events.map((e) => (
             <ReferenceArea
               key={e.name}
               x1={e.from}
@@ -53,7 +56,19 @@ export function MainChart({
               fill="#FFE600"
               fillOpacity={0.18}
               ifOverflow="extendDomain"
-              label={{ value: e.name, position: "top", fontSize: 11, fill: "#666666", offset: n % 2 ? 4 : 18, className: "max-md:hidden" }}
+              label={(props: { viewBox?: { x: number; y: number; width: number } }) => {
+                const box = props.viewBox;
+                if (!box) return <g />;
+                const center = box.x + box.width / 2;
+                const half = (e.name.length * 6.2) / 2;
+                if (placed.length && center - half < placed[placed.length - 1] + 8) return <g />;
+                placed.push(center + half);
+                return (
+                  <text x={center} y={box.y - 8} textAnchor="middle" fontSize={11} fill="#666666" className="max-md:hidden">
+                    {e.name}
+                  </text>
+                );
+              }}
             />
           ))}
           <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: "#E5E5E5" }} tick={{ fontSize: 12, fill: "#666666" }} minTickGap={24} />
